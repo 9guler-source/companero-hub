@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>compañero — 여행자를 위한 스마트 가이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sand: #F5F0E8; --warm: #EDE5D4; --ink: #1A1614; --muted: #6B5E52;
+    --accent: #C9614A; --accent-light: #E8A090; --gold: #B8934A;
+    --border: rgba(26,22,20,0.12); --radius: 2px;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--sand); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 3rem; background: rgba(245,240,232,0.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 400; color: var(--ink); text-decoration: none; }
+  .nav-logo em { color: var(--accent); font-style: italic; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-lang { display: flex; gap: 0.4rem; }
+  .lang-btn { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.3rem 0.55rem; background: none; border: 1px solid var(--border); color: var(--muted); cursor: pointer; transition: all 0.2s; border-radius: var(--radius); }
+  .lang-btn:hover, .lang-btn.active { background: var(--ink); color: var(--sand); border-color: var(--ink); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 8rem 3rem 4rem; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle at 70% 30%, rgba(201,97,74,0.06) 0%, transparent 50%), radial-gradient(circle at 20% 80%, rgba(184,147,74,0.05) 0%, transparent 40%); }
+  .hero-text { position: relative; z-index: 1; }
+  .hero-eyebrow { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.5rem; }
+  .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(3.2rem, 5vw, 5rem); font-weight: 300; line-height: 1.05; margin-bottom: 1rem; }
+  .hero-title em { font-style: italic; color: var(--accent); }
+  .hero-subtitle { font-size: 1rem; color: var(--muted); line-height: 1.75; max-width: 44ch; margin-bottom: 2.5rem; }
+  .hero-cta { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .btn-primary { display: inline-block; padding: 0.85rem 2rem; background: var(--ink); color: var(--sand); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; border: none; cursor: pointer; transition: background 0.2s, transform 0.15s; border-radius: var(--radius); }
+  .btn-primary:hover { background: var(--accent); transform: translateY(-1px); }
+  .btn-ghost { display: inline-block; padding: 0.85rem 2rem; background: none; color: var(--muted); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; border-radius: var(--radius); }
+  .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* HERO VISUAL */
+  .hero-visual { position: relative; display: flex; justify-content: center; align-items: center; }
+  .globe-ring { width: 360px; height: 360px; border: 1px solid rgba(201,97,74,0.2); border-radius: 50%; position: relative; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+  .globe-ring::before { content: ''; position: absolute; inset: 20px; border: 1px dashed rgba(184,147,74,0.25); border-radius: 50%; }
+  .globe-ring::after { content: ''; position: absolute; inset: 60px; border: 1px solid rgba(26,22,20,0.06); border-radius: 50%; }
+  .globe-dots { position: absolute; inset: 0; animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); transform: translate(-50%, -50%); }
+  .dot::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 1px solid rgba(201,97,74,0.3); }
+  .dot-label { position: absolute; font-size: 0.65rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; transform: translateX(12px) translateY(-50%); animation: spin-reverse 40s linear infinite; }
+  @keyframes spin-reverse { to { transform: rotate(-360deg) translateX(12px) translateY(-50%); } }
+  .globe-center { z-index: 1; text-align: center; }
+  .globe-num { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 300; line-height: 1; color: var(--ink); }
+  .globe-num-label { font-size: 0.7rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-top: 0.25rem; }
+
+  /* STATS */
+  .stats-bar { display: flex; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .stat { flex: 1; padding: 2rem 3rem; text-align: center; border-right: 1px solid var(--border); position: relative; overflow: hidden; }
+  .stat:last-child { border-right: none; }
+  .stat::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+  .stat:hover::before { transform: scaleX(1); }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 300; line-height: 1; color: var(--ink); margin-bottom: 0.35rem; }
+  .stat-label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+  /* SECTION */
+  section { padding: 6rem 3rem; }
+  .section-eyebrow { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 300; line-height: 1.1; margin-bottom: 1rem; }
+  .section-desc { font-size: 1rem; color: var(--muted); line-height: 1.75; max-width: 50ch; }
+
+  /* PORTALS PHASE 1 */
+  .portals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 4rem; border-radius: var(--radius); overflow: hidden; }
+  .portal-card { background: var(--sand); padding: 2.5rem; position: relative; overflow: hidden; transition: background 0.3s; text-decoration: none; color: inherit; display: block; }
+  .portal-card:hover { background: var(--warm); }
+  .portal-card::after { content: '↗'; position: absolute; top: 1.5rem; right: 1.5rem; font-size: 1.2rem; color: var(--muted); opacity: 0; transition: opacity 0.2s, transform 0.2s; transform: translate(-4px, 4px); }
+  .portal-card:hover::after { opacity: 1; transform: translate(0, 0); }
+  .portal-type { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+  .portal-type::before { content: ''; display: inline-block; width: 20px; height: 1px; background: var(--accent); }
+  .portal-name { font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; font-weight: 400; line-height: 1.2; margin-bottom: 0.75rem; }
+  .portal-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.65; margin-bottom: 1.5rem; }
+  .portal-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .portal-tag { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.3rem 0.7rem; border: 1px solid var(--border); color: var(--muted); border-radius: var(--radius); }
+  .portal-card.featured { grid-column: span 2; background: var(--ink); color: var(--sand); }
+  .portal-card.featured:hover { background: #2a2220; }
+  .portal-card.featured .portal-type { color: var(--accent-light); }
+  .portal-card.featured .portal-type::before { background: var(--accent-light); }
+  .portal-card.featured .portal-name { color: var(--sand); }
+  .portal-card.featured .portal-desc { color: rgba(245,240,232,0.6); }
+  .portal-card.featured .portal-tag { border-color: rgba(245,240,232,0.2); color: rgba(245,240,232,0.6); }
+  .portal-card.featured::after { color: rgba(245,240,232,0.4); }
+
+  /* ROADMAP */
+  .roadmap-section { background: var(--ink); color: var(--sand); }
+  .roadmap-section .section-eyebrow { color: var(--accent-light); }
+  .roadmap-section .section-title { color: var(--sand); }
+  .roadmap-section .section-desc { color: rgba(245,240,232,0.6); }
+
+  .roadmap-phases { display: flex; flex-direction: column; gap: 5rem; margin-top: 5rem; }
+
+  .phase-block { position: relative; }
+  .phase-header { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2.5rem; }
+  .phase-badge { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.4rem 1rem; border: 1px solid rgba(245,240,232,0.2); color: rgba(245,240,232,0.5); border-radius: 20px; white-space: nowrap; }
+  .phase-badge.phase2 { border-color: rgba(184,147,74,0.4); color: var(--gold); }
+  .phase-badge.phase3 { border-color: rgba(201,97,74,0.4); color: var(--accent-light); }
+  .phase-line { flex: 1; height: 1px; background: rgba(245,240,232,0.1); }
+  .phase-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 300; color: var(--sand); margin-bottom: 0.5rem; }
+  .phase-subtitle { font-size: 0.85rem; color: rgba(245,240,232,0.4); line-height: 1.6; }
+
+  /* PHASE 2 GRID */
+  .phase2-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgba(245,240,232,0.08); border: 1px solid rgba(245,240,232,0.08); border-radius: var(--radius); overflow: hidden; margin-top: 2rem; }
+  .phase2-card { background: rgba(255,255,255,0.03); padding: 2rem 1.75rem; position: relative; transition: background 0.3s; }
+  .phase2-card:hover { background: rgba(255,255,255,0.07); }
+  .phase2-flag { font-size: 2rem; margin-bottom: 1rem; }
+  .phase2-name { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 400; color: var(--sand); line-height: 1.3; margin-bottom: 0.5rem; }
+  .phase2-sub { font-size: 0.75rem; color: rgba(245,240,232,0.4); line-height: 1.5; margin-bottom: 1rem; }
+  .phase2-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .phase2-tag { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.2rem 0.5rem; border: 1px solid rgba(184,147,74,0.3); color: var(--gold); border-radius: 2px; }
+
+  /* PHASE 3 GRID */
+  .phase3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(245,240,232,0.05); border: 1px solid rgba(245,240,232,0.05); border-radius: var(--radius); overflow: hidden; margin-top: 2rem; }
+  .phase3-card { background: rgba(255,255,255,0.02); padding: 1.75rem; position: relative; transition: background 0.3s; }
+  .phase3-card:hover { background: rgba(255,255,255,0.05); }
+  .phase3-region { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(201,97,74,0.7); margin-bottom: 0.75rem; }
+  .phase3-flag { font-size: 1.5rem; margin-bottom: 0.6rem; }
+  .phase3-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 400; color: rgba(245,240,232,0.8); line-height: 1.3; margin-bottom: 0.4rem; }
+  .phase3-sub { font-size: 0.72rem; color: rgba(245,240,232,0.3); }
+
+  /* ROADMAP STATS */
+  .roadmap-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 4rem; padding-top: 4rem; border-top: 1px solid rgba(245,240,232,0.08); }
+  .roadmap-stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.8rem; font-weight: 300; color: var(--sand); line-height: 1; }
+  .roadmap-stat-label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(245,240,232,0.4); margin-top: 0.35rem; }
+
+  /* FEATURE */
+  .feature-section { background: var(--warm); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .feature-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+  .feature-visual { position: relative; }
+  .chat-mockup { background: var(--sand); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; max-width: 340px; }
+  .chat-header { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .chat-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 500; }
+  .chat-avatar.a { background: rgba(201,97,74,0.15); color: var(--accent); }
+  .chat-avatar.b { background: rgba(184,147,74,0.15); color: var(--gold); }
+  .chat-info { flex: 1; }
+  .chat-name { font-size: 0.85rem; font-weight: 500; }
+  .chat-status { font-size: 0.72rem; color: var(--muted); }
+  .match-badge { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.3rem 0.7rem; background: rgba(201,97,74,0.1); color: var(--accent); border-radius: 20px; }
+  .chat-msg { margin-bottom: 0.75rem; display: flex; gap: 0.5rem; }
+  .chat-msg.mine { justify-content: flex-end; }
+  .msg-bubble { max-width: 75%; padding: 0.6rem 0.9rem; border-radius: 12px; font-size: 0.82rem; line-height: 1.5; }
+  .chat-msg:not(.mine) .msg-bubble { background: var(--warm); color: var(--ink); }
+  .chat-msg.mine .msg-bubble { background: var(--ink); color: var(--sand); }
+  .feature-list { list-style: none; margin-top: 2rem; }
+  .feature-item { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; align-items: flex-start; }
+  .feature-item:last-child { border-bottom: none; }
+  .feature-icon { width: 32px; height: 32px; flex-shrink: 0; background: rgba(201,97,74,0.1); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 500; margin-top: 0.1rem; }
+  .feature-item-title { font-weight: 500; margin-bottom: 0.2rem; }
+  .feature-item-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.5; }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3rem; margin-top: 4rem; }
+  .about-card { padding: 2rem; border: 1px solid var(--border); border-radius: var(--radius); position: relative; }
+  .about-num { font-family: 'Cormorant Garamond', serif; font-size: 4rem; font-weight: 300; line-height: 1; color: rgba(201,97,74,0.15); position: absolute; top: 1rem; right: 1.25rem; }
+  .about-title { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.75rem; }
+  .about-text { font-size: 0.875rem; color: var(--muted); line-height: 1.7; }
+
+  /* CONTACT */
+  .contact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start; }
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .form-input, .form-textarea { padding: 0.75rem 1rem; background: var(--warm); border: 1px solid var(--border); border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--ink); outline: none; transition: border-color 0.2s; }
+  .form-input:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { min-height: 120px; resize: vertical; }
+  .contact-item { display: flex; gap: 1rem; align-items: flex-start; padding: 1.25rem 0; border-bottom: 1px solid var(--border); }
+  .contact-item:first-child { border-top: none; padding-top: 0; }
+  .contact-item-icon { width: 36px; height: 36px; flex-shrink: 0; background: rgba(26,22,20,0.04); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+  .contact-item-label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .contact-item-value { font-size: 0.9rem; color: var(--ink); }
+
+  /* FOOTER */
+  footer { padding: 3rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 400; color: var(--ink); }
+  .footer-logo em { color: var(--accent); font-style: italic; }
+  .footer-copy { font-size: 0.75rem; color: var(--muted); }
+  .footer-links { display: flex; gap: 1.5rem; list-style: none; }
+  .footer-links a { font-size: 0.75rem; color: var(--muted); text-decoration: none; }
+  .footer-links a:hover { color: var(--ink); }
+
+  /* FADE IN */
+  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fade-in.visible { opacity: 1; transform: none; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; }
+    .hero-visual { display: none; }
+    .stats-bar { flex-wrap: wrap; }
+    .stat { min-width: 50%; }
+    section { padding: 4rem 1.5rem; }
+    .portals-grid { grid-template-columns: 1fr; }
+    .portal-card.featured { grid-column: span 1; }
+    .feature-inner { grid-template-columns: 1fr; }
+    .feature-visual { display: none; }
+    .about-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .contact-inner { grid-template-columns: 1fr; }
+    footer { flex-direction: column; align-items: flex-start; }
+    .phase2-grid { grid-template-columns: 1fr 1fr; }
+    .phase3-grid { grid-template-columns: 1fr 1fr; }
+    .roadmap-stats { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#"><em>c</em>ompañero</a>
+  <ul class="nav-links">
+    <li><a href="#portals" data-i18n="nav.portals">포털</a></li>
+    <li><a href="#roadmap" data-i18n="nav.roadmap">로드맵</a></li>
+    <li><a href="#feature" data-i18n="nav.feature">식사 매칭</a></li>
+    <li><a href="#about" data-i18n="nav.about">소개</a></li>
+    <li><a href="#contact" data-i18n="nav.contact">연락</a></li>
+  </ul>
+  <div class="nav-lang">
+    <button class="lang-btn active" onclick="setLang('ko', this)">KO</button>
+    <button class="lang-btn" onclick="setLang('en', this)">EN</button>
+    <button class="lang-btn" onclick="setLang('ja', this)">JA</button>
+    <button class="lang-btn" onclick="setLang('zh', this)">ZH</button>
+    <button class="lang-btn" onclick="setLang('es', this)">ES</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text fade-in">
+    <p class="hero-eyebrow" data-i18n="hero.eyebrow">공항 면세 구역 · 복합 쇼핑몰 스마트 가이드</p>
+    <h1 class="hero-title" data-i18n="hero.title">여행의 모든 순간,<br><em>함께</em>하는 동반자</h1>
+    <p class="hero-subtitle" data-i18n="hero.subtitle">세계 주요 공항 면세 구역과 복합 쇼핑몰을 위한 스마트 포털 네트워크. 매장 정보부터 만남 주선까지, 여행을 더 특별하게.</p>
+    <div class="hero-cta">
+      <a href="#portals" class="btn-primary" data-i18n="hero.cta1">포털 둘러보기</a>
+      <a href="#feature" class="btn-ghost" data-i18n="hero.cta2">식사 매칭 알아보기</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="globe-ring">
+      <div class="globe-dots">
+        <div class="dot" style="top:15%;left:50%"><span class="dot-label">인천</span></div>
+        <div class="dot" style="top:40%;left:85%"><span class="dot-label">나리타</span></div>
+        <div class="dot" style="top:70%;left:70%"><span class="dot-label">간사이</span></div>
+        <div class="dot" style="top:75%;left:30%"><span class="dot-label">후쿠오카</span></div>
+        <div class="dot" style="top:30%;left:15%"><span class="dot-label">아자부다이</span></div>
+      </div>
+      <div class="globe-center">
+        <div class="globe-num" id="hero-count">3</div>
+        <div class="globe-num-label" data-i18n="hero.portals">포털 운영 중</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat fade-in"><div class="stat-num">3</div><div class="stat-label" data-i18n="stat.portals">운영 포털</div></div>
+  <div class="stat fade-in"><div class="stat-num">500+</div><div class="stat-label" data-i18n="stat.stores">등록 매장</div></div>
+  <div class="stat fade-in"><div class="stat-num">5</div><div class="stat-label" data-i18n="stat.langs">지원 언어</div></div>
+  <div class="stat fade-in"><div class="stat-num">∞</div><div class="stat-label" data-i18n="stat.meetings">특별한 만남</div></div>
+</div>
+
+<!-- PHASE 1 PORTALS -->
+<section id="portals">
+  <p class="section-eyebrow fade-in" data-i18n="portals.eyebrow">1단계 · 운영 중</p>
+  <h2 class="section-title fade-in" data-i18n="portals.title">현재 운영 중인<br>포털</h2>
+  <p class="section-desc fade-in" data-i18n="portals.desc">인천국제공항과 아자부다이 힐즈에서 시작한 compañero. 매장 정보, 층별 안내, 식사 매칭까지 한곳에서 제공합니다.</p>
+
+  <div class="portals-grid fade-in">
+    <a class="portal-card" href="https://icn-t1-portal.vercel.app" target="_blank">
+      <div class="portal-type" data-i18n="card.airport">공항 면세 구역</div>
+      <div class="portal-name" data-i18n="card.icnt1.name">인천국제공항<br>제1터미널</div>
+      <div class="portal-desc" data-i18n="card.icnt1.desc">대한민국 대표 국제공항. 면세 매장, 식당, 카페 가이드와 실시간 영업 정보를 제공합니다.</div>
+      <div class="portal-meta">
+        <span class="portal-tag" data-i18n="tag.dutyfree">면세 쇼핑</span>
+        <span class="portal-tag" data-i18n="tag.dining">식사 매칭</span>
+        <span class="portal-tag" data-i18n="tag.notice">공지사항</span>
+      </div>
+    </a>
+    <a class="portal-card" href="https://icn-t2-portal.vercel.app" target="_blank">
+      <div class="portal-type" data-i18n="card.airport">공항 면세 구역</div>
+      <div class="portal-name" data-i18n="card.icnt2.name">인천국제공항<br>제2터미널</div>
+      <div class="portal-desc" data-i18n="card.icnt2.desc">스카이팀 전용 터미널. 대한항공, 델타 등 주요 항공사 이용객을 위한 완벽한 가이드.</div>
+      <div class="portal-meta">
+        <span class="portal-tag" data-i18n="tag.dutyfree">면세 쇼핑</span>
+        <span class="portal-tag" data-i18n="tag.dining">식사 매칭</span>
+        <span class="portal-tag" data-i18n="tag.notice">공지사항</span>
+      </div>
+    </a>
+    <a class="portal-card featured" href="https://9guler-source.vercel.app" target="_blank">
+      <div class="portal-type" data-i18n="card.mall">복합 쇼핑몰</div>
+      <div class="portal-name" data-i18n="card.azabudai.name">아자부다이 힐즈<br>가이드</div>
+      <div class="portal-desc" data-i18n="card.azabudai.desc">도쿄 롯폰기의 새로운 랜드마크. 에르메스부터 팀랩까지, 170여 개 매장의 상세 정보와 방문 플래너.</div>
+      <div class="portal-meta">
+        <span class="portal-tag" data-i18n="tag.stores170">170+ 매장</span>
+        <span class="portal-tag" data-i18n="tag.planner">방문 플래너</span>
+        <span class="portal-tag" data-i18n="tag.map">지도</span>
+        <span class="portal-tag" data-i18n="tag.floor">층별 안내</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap" class="roadmap-section">
+  <p class="section-eyebrow fade-in" data-i18n="roadmap.eyebrow">확장 로드맵</p>
+  <h2 class="section-title fade-in" data-i18n="roadmap.title">세계를 향해<br>함께 성장합니다</h2>
+  <p class="section-desc fade-in" data-i18n="roadmap.desc">compañero는 아시아를 넘어 전 세계 주요 공항과 복합 쇼핑몰로 확장합니다. 여행자가 있는 모든 곳에 함께하겠습니다.</p>
+
+  <div class="roadmap-phases">
+
+    <!-- PHASE 2 -->
+    <div class="phase-block fade-in">
+      <div class="phase-header">
+        <span class="phase-badge phase2" data-i18n="phase2.badge">2단계 · 출시 예정</span>
+        <div class="phase-line"></div>
+      </div>
+      <div class="phase-title" data-i18n="phase2.title">일본 주요 공항 & 도쿄 복합 시설</div>
+      <div class="phase-subtitle" data-i18n="phase2.subtitle">인천공항에서 쌓은 노하우를 바탕으로 일본 주요 국제공항과 도쿄 프리미엄 복합 시설로 확장합니다.</div>
+
+      <div class="phase2-grid">
+        <div class="phase2-card">
+          <div class="phase2-flag">✈️</div>
+          <div class="phase2-name" data-i18n="p2.narita.name">나리타 국제공항</div>
+          <div class="phase2-sub" data-i18n="p2.narita.sub">Narita International Airport · 도쿄 관문</div>
+          <div class="phase2-tags"><span class="phase2-tag" data-i18n="tag.dutyfree">면세구역</span><span class="phase2-tag" data-i18n="tag.dining">식사매칭</span></div>
+        </div>
+        <div class="phase2-card">
+          <div class="phase2-flag">✈️</div>
+          <div class="phase2-name" data-i18n="p2.kansai.name">간사이 국제공항</div>
+          <div class="phase2-sub" data-i18n="p2.kansai.sub">Kansai International Airport · 오사카/교토 관문</div>
+          <div class="phase2-tags"><span class="phase2-tag" data-i18n="tag.dutyfree">면세구역</span><span class="phase2-tag" data-i18n="tag.dining">식사매칭</span></div>
+        </div>
+        <div class="phase2-card">
+          <div class="phase2-flag">✈️</div>
+          <div class="phase2-name" data-i18n="p2.fukuoka.name">후쿠오카 국제공항</div>
+          <div class="phase2-sub" data-i18n="p2.fukuoka.sub">Fukuoka Airport · 규슈 최대 공항</div>
+          <div class="phase2-tags"><span class="phase2-tag" data-i18n="tag.dutyfree">면세구역</span><span class="phase2-tag" data-i18n="tag.dining">식사매칭</span></div>
+        </div>
+        <div class="phase2-card">
+          <div class="phase2-flag">🏙️</div>
+          <div class="phase2-name" data-i18n="p2.roppongi.name">롯폰기 힐즈</div>
+          <div class="phase2-sub" data-i18n="p2.roppongi.sub">Roppongi Hills · 도쿄 복합 문화 쇼핑몰</div>
+          <div class="phase2-tags"><span class="phase2-tag" data-i18n="tag2.mall">복합몰</span><span class="phase2-tag" data-i18n="tag.planner">방문플래너</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 3 -->
+    <div class="phase-block fade-in">
+      <div class="phase-header">
+        <span class="phase-badge phase3" data-i18n="phase3.badge">3단계 · 글로벌 확장</span>
+        <div class="phase-line"></div>
+      </div>
+      <div class="phase-title" data-i18n="phase3.title">세계 주요 허브 공항</div>
+      <div class="phase-subtitle" data-i18n="phase3.subtitle">아시아, 중동, 유럽, 아메리카 대륙의 핵심 허브 공항으로 compañero를 확장합니다. 어디서나 같은 경험을.</div>
+
+      <div class="phase3-grid">
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.asia">아시아</div>
+          <div class="phase3-flag">🇸🇬</div>
+          <div class="phase3-name" data-i18n="p3.changi.name">싱가포르 창이공항</div>
+          <div class="phase3-sub" data-i18n="p3.changi.sub">Changi Airport · 세계 최고 공항</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.asia">아시아</div>
+          <div class="phase3-flag">🇭🇰</div>
+          <div class="phase3-name" data-i18n="p3.hkia.name">홍콩 국제공항</div>
+          <div class="phase3-sub" data-i18n="p3.hkia.sub">HKIA · 아시아 최대 항공 허브</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.china">중국</div>
+          <div class="phase3-flag">🇨🇳</div>
+          <div class="phase3-name" data-i18n="p3.daxing.name">베이징 다싱 국제공항</div>
+          <div class="phase3-sub" data-i18n="p3.daxing.sub">Beijing Daxing · 세계 최대 규모 공항</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.china">중국</div>
+          <div class="phase3-flag">🇨🇳</div>
+          <div class="phase3-name" data-i18n="p3.pudong.name">상하이 푸동 국제공항</div>
+          <div class="phase3-sub" data-i18n="p3.pudong.sub">Shanghai Pudong · 중국 최대 면세 시장</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.mideast">중동</div>
+          <div class="phase3-flag">🇦🇪</div>
+          <div class="phase3-name" data-i18n="p3.dubai.name">두바이 국제공항</div>
+          <div class="phase3-sub" data-i18n="p3.dubai.sub">Dubai International · 세계 최다 이용 공항</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.europe">유럽</div>
+          <div class="phase3-flag">🇫🇷</div>
+          <div class="phase3-name" data-i18n="p3.cdg.name">파리 샤를드골 공항</div>
+          <div class="phase3-sub" data-i18n="p3.cdg.sub">CDG · 유럽 최대 면세 쇼핑</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.europe">유럽</div>
+          <div class="phase3-flag">🇩🇪</div>
+          <div class="phase3-name" data-i18n="p3.fra.name">프랑크푸르트 공항</div>
+          <div class="phase3-sub" data-i18n="p3.fra.sub">FRA · 유럽 핵심 환승 허브</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.europe">유럽</div>
+          <div class="phase3-flag">🇬🇧</div>
+          <div class="phase3-name" data-i18n="p3.lhr.name">런던 히스로 공항</div>
+          <div class="phase3-sub" data-i18n="p3.lhr.sub">LHR · 유럽 최다 국제선 운항</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.americas">아메리카</div>
+          <div class="phase3-flag">🇺🇸</div>
+          <div class="phase3-name" data-i18n="p3.lax.name">로스앤젤레스 국제공항</div>
+          <div class="phase3-sub" data-i18n="p3.lax.sub">LAX · 미국 서부 최대 관문</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.americas">아메리카</div>
+          <div class="phase3-flag">🇺🇸</div>
+          <div class="phase3-name" data-i18n="p3.jfk.name">뉴욕 JFK 국제공항</div>
+          <div class="phase3-sub" data-i18n="p3.jfk.sub">JFK · 미국 최대 국제 허브</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.americas">아메리카</div>
+          <div class="phase3-flag">🇨🇦</div>
+          <div class="phase3-name" data-i18n="p3.yyz.name">토론토 피어슨 국제공항</div>
+          <div class="phase3-sub" data-i18n="p3.yyz.sub">YYZ · 캐나다 최대 공항</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.americas">아메리카</div>
+          <div class="phase3-flag">🇨🇦</div>
+          <div class="phase3-name" data-i18n="p3.yvr.name">밴쿠버 국제공항</div>
+          <div class="phase3-sub" data-i18n="p3.yvr.sub">YVR · 캐나다 서부 관문</div>
+        </div>
+        <div class="phase3-card">
+          <div class="phase3-region" data-i18n="region.americas">아메리카</div>
+          <div class="phase3-flag">🇧🇷</div>
+          <div class="phase3-name" data-i18n="p3.gru.name">상파울루 구아룰류스 국제공항</div>
+          <div class="phase3-sub" data-i18n="p3.gru.sub">GRU · 남미 최대 공항</div>
+        </div>
+      </div>
+
+      <div class="roadmap-stats">
+        <div>
+          <div class="roadmap-stat-num">20+</div>
+          <div class="roadmap-stat-label" data-i18n="rstat.airports">목표 공항</div>
+        </div>
+        <div>
+          <div class="roadmap-stat-num">6</div>
+          <div class="roadmap-stat-label" data-i18n="rstat.continents">대륙</div>
+        </div>
+        <div>
+          <div class="roadmap-stat-num">5</div>
+          <div class="roadmap-stat-label" data-i18n="rstat.langs">지원 언어</div>
+        </div>
+        <div>
+          <div class="roadmap-stat-num">∞</div>
+          <div class="roadmap-stat-label" data-i18n="rstat.meetings">이어질 만남</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FEATURE -->
+<section id="feature" class="feature-section">
+  <div class="feature-inner">
+    <div>
+      <p class="section-eyebrow fade-in" data-i18n="feature.eyebrow">시그니처 기능</p>
+      <h2 class="section-title fade-in" data-i18n="feature.title">우리 같이<br>식사 할까요?</h2>
+      <p class="section-desc fade-in" data-i18n="feature.desc">같은 공항, 같은 하늘길. 낯선 여행자와 출발 전 특별한 식사를 함께하세요. 안전한 공항 면세 구역에서만 이루어지는 따뜻한 만남.</p>
+      <ul class="feature-list fade-in">
+        <li class="feature-item">
+          <div class="feature-icon">✈</div>
+          <div>
+            <div class="feature-item-title" data-i18n="feat1.title">목적지 우선 매칭</div>
+            <div class="feature-item-desc" data-i18n="feat1.desc">같은 도시로 향하는 여행자를 우선으로 연결합니다. 공통 화제로 자연스러운 대화가 시작됩니다.</div>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-icon">🔒</div>
+          <div>
+            <div class="feature-item-title" data-i18n="feat2.title">안전한 만남</div>
+            <div class="feature-item-desc" data-i18n="feat2.desc">탑승권을 소지한 분만 입장 가능한 면세 구역에서만 만남이 이루어집니다.</div>
+          </div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-icon">🌍</div>
+          <div>
+            <div class="feature-item-title" data-i18n="feat3.title">5개 언어 지원</div>
+            <div class="feature-item-desc" data-i18n="feat3.desc">한국어, 영어, 일본어, 중국어, 스페인어로 소통하세요. 언어의 경계 없는 만남.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="feature-visual fade-in">
+      <div class="chat-mockup">
+        <div class="chat-header">
+          <div class="chat-avatar a">A</div>
+          <div class="chat-avatar b" style="margin-left:-8px">B</div>
+          <div class="chat-info">
+            <div class="chat-name" data-i18n="chat.matched">매칭 확정</div>
+            <div class="chat-status" data-i18n="chat.place">스시야마 · 오후 2:30</div>
+          </div>
+          <span class="match-badge">★ 94점</span>
+        </div>
+        <div class="chat-msg"><div class="msg-bubble" data-i18n="chat.msg1">안녕하세요! 도쿄 처음 가시나요? 😊</div></div>
+        <div class="chat-msg mine"><div class="msg-bubble" data-i18n="chat.msg2">네, 처음이에요! 맛집 추천 부탁드려요</div></div>
+        <div class="chat-msg"><div class="msg-bubble" data-i18n="chat.msg3">오! 저 도쿄 10번 이상 가봤어요 🗾</div></div>
+        <div class="chat-msg mine"><div class="msg-bubble" data-i18n="chat.msg4">정말요? 완전 운이 좋은 매칭이네요!</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-eyebrow fade-in" data-i18n="about.eyebrow">compañero 소개</p>
+  <h2 class="section-title fade-in" data-i18n="about.title">왜 compañero인가요?</h2>
+  <p class="section-desc fade-in" data-i18n="about.desc">스페인어로 '동반자'를 뜻하는 compañero. 세계 어느 공항에서도, 여행의 모든 순간 함께합니다.</p>
+  <div class="about-grid">
+    <div class="about-card fade-in">
+      <div class="about-num">01</div>
+      <div class="about-title" data-i18n="about1.title">실시간 정보</div>
+      <div class="about-text" data-i18n="about1.text">영업 시간, 가격대, 편의 정보까지 공식 데이터와 Google API를 연동해 항상 최신 정보를 제공합니다.</div>
+    </div>
+    <div class="about-card fade-in">
+      <div class="about-num">02</div>
+      <div class="about-title" data-i18n="about2.title">스마트 매칭</div>
+      <div class="about-text" data-i18n="about2.text">AI 기반 매칭 알고리즘이 목적지, 언어, 성향을 분석해 가장 잘 맞는 여행 동반자를 연결합니다.</div>
+    </div>
+    <div class="about-card fade-in">
+      <div class="about-num">03</div>
+      <div class="about-title" data-i18n="about3.title">프라이버시 보호</div>
+      <div class="about-text" data-i18n="about3.text">식사 완료 후 모든 채팅 기록이 즉시 삭제됩니다. 개인정보는 24시간 후 자동으로 삭제됩니다.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="background:var(--warm);border-top:1px solid var(--border);">
+  <div class="contact-inner">
+    <div>
+      <p class="section-eyebrow fade-in" data-i18n="contact.eyebrow">연락하기</p>
+      <h2 class="section-title fade-in" data-i18n="contact.title">함께 만들어가요</h2>
+      <p class="section-desc fade-in" data-i18n="contact.desc">새로운 포털 제안, 파트너십 문의, 개선 의견 모두 환영합니다.</p>
+      <div style="margin-top:2.5rem">
+        <div class="contact-item">
+          <div class="contact-item-icon">✉</div>
+          <div><div class="contact-item-label" data-i18n="contact.email">이메일</div><div class="contact-item-value">9guler@gmail.com</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">🌐</div>
+          <div><div class="contact-item-label" data-i18n="contact.live">서비스 운영</div><div class="contact-item-value" data-i18n="contact.liveVal">인천공항 T1 · T2 · 아자부다이 힐즈</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">📍</div>
+          <div><div class="contact-item-label" data-i18n="contact.upcoming">확장 예정</div><div class="contact-item-value" data-i18n="contact.upcomingVal">나리타 · 간사이 · 후쿠오카 · 롯폰기힐즈 외</div></div>
+        </div>
+      </div>
+    </div>
+    <form class="contact-form fade-in" onsubmit="handleSubmit(event)">
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.name">이름</label>
+        <input type="text" class="form-input" placeholder="홍길동">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.email">이메일</label>
+        <input type="email" class="form-input" placeholder="hello@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.type">문의 유형</label>
+        <select class="form-input">
+          <option data-i18n="form.opt1">파트너십 / 포털 추가 제안</option>
+          <option data-i18n="form.opt2">서비스 개선 의견</option>
+          <option data-i18n="form.opt3">버그 신고</option>
+          <option data-i18n="form.opt4">기타 문의</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.message">메시지</label>
+        <textarea class="form-textarea" placeholder="문의 내용을 입력해주세요."></textarea>
+      </div>
+      <button type="submit" class="btn-primary" style="align-self:flex-start" data-i18n="form.submit">메시지 보내기</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><em>c</em>ompañero</div>
+  <ul class="footer-links">
+    <li><a href="https://icn-t1-portal.vercel.app" target="_blank">인천공항 T1</a></li>
+    <li><a href="https://icn-t2-portal.vercel.app" target="_blank">인천공항 T2</a></li>
+    <li><a href="https://9guler-source.vercel.app" target="_blank">아자부다이 힐즈</a></li>
+  </ul>
+  <p class="footer-copy" data-i18n="footer.copy">© 2026 compañero · 개인 운영 서비스 · 각 시설의 공식 사이트가 아닙니다</p>
+</footer>
+
+<script>
+// ===== i18n 데이터 =====
+const i18n = {
+  ko: {
+    'nav.portals':'포털','nav.roadmap':'로드맵','nav.feature':'식사 매칭','nav.about':'소개','nav.contact':'연락',
+    'hero.eyebrow':'공항 면세 구역 · 복합 쇼핑몰 스마트 가이드',
+    'hero.title':'여행의 모든 순간,\n함께하는 동반자',
+    'hero.subtitle':'세계 주요 공항 면세 구역과 복합 쇼핑몰을 위한 스마트 포털 네트워크. 매장 정보부터 만남 주선까지, 여행을 더 특별하게.',
+    'hero.cta1':'포털 둘러보기','hero.cta2':'식사 매칭 알아보기','hero.portals':'포털 운영 중',
+    'stat.portals':'운영 포털','stat.stores':'등록 매장','stat.langs':'지원 언어','stat.meetings':'특별한 만남',
+    'portals.eyebrow':'1단계 · 운영 중','portals.title':'현재 운영 중인\n포털',
+    'portals.desc':'인천국제공항과 아자부다이 힐즈에서 시작한 compañero. 매장 정보, 층별 안내, 식사 매칭까지 한곳에서 제공합니다.',
+    'card.airport':'공항 면세 구역','card.mall':'복합 쇼핑몰',
+    'card.icnt1.desc':'대한민국 대표 국제공항. 면세 매장, 식당, 카페 가이드와 실시간 영업 정보를 제공합니다.',
+    'card.icnt2.desc':'스카이팀 전용 터미널. 대한항공, 델타 등 주요 항공사 이용객을 위한 완벽한 가이드.',
+    'card.azabudai.desc':'도쿄 롯폰기의 새로운 랜드마크. 에르메스부터 팀랩까지, 170여 개 매장의 상세 정보와 방문 플래너.',
+    'tag.dutyfree':'면세 쇼핑','tag.dining':'식사 매칭','tag.notice':'공지사항','tag.planner':'방문 플래너','tag.map':'지도','tag.floor':'층별 안내','tag.stores170':'170+ 매장','tag2.mall':'복합몰',
+    'card.icnt1.name':'인천국제공항\n제1터미널','card.icnt2.name':'인천국제공항\n제2터미널','card.azabudai.name':'아자부다이 힐즈\n가이드',
+    'p2.narita.name':'나리타 국제공항','p2.narita.sub':'Narita International Airport · 도쿄 관문',
+    'p2.kansai.name':'간사이 국제공항','p2.kansai.sub':'Kansai International Airport · 오사카/교토 관문',
+    'p2.fukuoka.name':'후쿠오카 국제공항','p2.fukuoka.sub':'Fukuoka Airport · 규슈 최대 공항',
+    'p2.roppongi.name':'롯폰기 힐즈','p2.roppongi.sub':'Roppongi Hills · 도쿄 복합 문화 쇼핑몰',
+    'p3.changi.name':'싱가포르 창이공항','p3.changi.sub':'Changi Airport · 세계 최고 공항',
+    'p3.hkia.name':'홍콩 국제공항','p3.hkia.sub':'HKIA · 아시아 최대 항공 허브',
+    'p3.daxing.name':'베이징 다싱 국제공항','p3.daxing.sub':'Beijing Daxing · 세계 최대 규모 공항',
+    'p3.pudong.name':'상하이 푸동 국제공항','p3.pudong.sub':'Shanghai Pudong · 중국 최대 면세 시장',
+    'p3.dubai.name':'두바이 국제공항','p3.dubai.sub':'Dubai International · 세계 최다 이용 공항',
+    'p3.cdg.name':'파리 샤를드골 공항','p3.cdg.sub':'CDG · 유럽 최대 면세 쇼핑',
+    'p3.fra.name':'프랑크푸르트 공항','p3.fra.sub':'FRA · 유럽 핵심 환승 허브',
+    'p3.lhr.name':'런던 히스로 공항','p3.lhr.sub':'LHR · 유럽 최다 국제선 운항',
+    'p3.lax.name':'로스앤젤레스 국제공항','p3.lax.sub':'LAX · 미국 서부 최대 관문',
+    'p3.jfk.name':'뉴욕 JFK 국제공항','p3.jfk.sub':'JFK · 미국 최대 국제 허브',
+    'p3.yyz.name':'토론토 피어슨 국제공항','p3.yyz.sub':'YYZ · 캐나다 최대 공항',
+    'p3.yvr.name':'밴쿠버 국제공항','p3.yvr.sub':'YVR · 캐나다 서부 관문',
+    'p3.gru.name':'상파울루 구아룰류스 국제공항','p3.gru.sub':'GRU · 남미 최대 공항',
+    'roadmap.eyebrow':'확장 로드맵','roadmap.title':'세계를 향해\n함께 성장합니다',
+    'roadmap.desc':'compañero는 아시아를 넘어 전 세계 주요 공항과 복합 쇼핑몰로 확장합니다. 여행자가 있는 모든 곳에 함께하겠습니다.',
+    'phase2.badge':'2단계 · 출시 예정','phase2.title':'일본 주요 공항 & 도쿄 복합 시설',
+    'phase2.subtitle':'인천공항에서 쌓은 노하우를 바탕으로 일본 주요 국제공항과 도쿄 프리미엄 복합 시설로 확장합니다.',
+    'phase3.badge':'3단계 · 글로벌 확장','phase3.title':'세계 주요 허브 공항',
+    'phase3.subtitle':'아시아, 중동, 유럽, 아메리카 대륙의 핵심 허브 공항으로 compañero를 확장합니다. 어디서나 같은 경험을.',
+    'region.asia':'아시아','region.china':'중국','region.mideast':'중동','region.europe':'유럽','region.americas':'아메리카',
+    'rstat.airports':'목표 공항','rstat.continents':'대륙','rstat.langs':'지원 언어','rstat.meetings':'이어질 만남',
+    'feature.eyebrow':'시그니처 기능','feature.title':'우리 같이\n식사 할까요?',
+    'feature.desc':'같은 공항, 같은 하늘길. 낯선 여행자와 출발 전 특별한 식사를 함께하세요. 안전한 공항 면세 구역에서만 이루어지는 따뜻한 만남.',
+    'feat1.title':'목적지 우선 매칭','feat1.desc':'같은 도시로 향하는 여행자를 우선으로 연결합니다.',
+    'feat2.title':'안전한 만남','feat2.desc':'탑승권을 소지한 분만 입장 가능한 면세 구역에서만 만남이 이루어집니다.',
+    'feat3.title':'5개 언어 지원','feat3.desc':'한국어, 영어, 일본어, 중국어, 스페인어로 소통하세요.',
+    'chat.matched':'매칭 확정','chat.place':'스시야마 · 오후 2:30',
+    'chat.msg1':'안녕하세요! 도쿄 처음 가시나요? 😊','chat.msg2':'네, 처음이에요! 맛집 추천 부탁드려요',
+    'chat.msg3':'오! 저 도쿄 10번 이상 가봤어요 🗾','chat.msg4':'정말요? 완전 운이 좋은 매칭이네요!',
+    'about.eyebrow':'compañero 소개','about.title':'왜 compañero인가요?',
+    'about.desc':'스페인어로 \'동반자\'를 뜻하는 compañero. 세계 어느 공항에서도, 여행의 모든 순간 함께합니다.',
+    'about1.title':'실시간 정보','about1.text':'영업 시간, 가격대, 편의 정보까지 항상 최신 정보를 제공합니다.',
+    'about2.title':'스마트 매칭','about2.text':'AI 기반 알고리즘이 목적지, 언어, 성향을 분석해 최적의 여행 동반자를 연결합니다.',
+    'about3.title':'프라이버시 보호','about3.text':'식사 완료 후 채팅 기록이 즉시 삭제됩니다. 개인정보는 24시간 후 자동 삭제됩니다.',
+    'contact.eyebrow':'연락하기','contact.title':'함께 만들어가요',
+    'contact.desc':'새로운 포털 제안, 파트너십 문의, 개선 의견 모두 환영합니다.',
+    'contact.email':'이메일','contact.live':'서비스 운영','contact.liveVal':'인천공항 T1 · T2 · 아자부다이 힐즈',
+    'contact.upcoming':'확장 예정','contact.upcomingVal':'나리타 · 간사이 · 후쿠오카 · 롯폰기힐즈 외',
+    'form.name':'이름','form.email':'이메일','form.type':'문의 유형',
+    'form.opt1':'파트너십 / 포털 추가 제안','form.opt2':'서비스 개선 의견','form.opt3':'버그 신고','form.opt4':'기타 문의',
+    'form.message':'메시지','form.submit':'메시지 보내기',
+    'footer.copy':'© 2026 compañero · 개인 운영 서비스 · 각 시설의 공식 사이트가 아닙니다',
+  },
+  en: {
+    'nav.portals':'Portals','nav.roadmap':'Roadmap','nav.feature':'Dining Match','nav.about':'About','nav.contact':'Contact',
+    'hero.eyebrow':'Smart guide for duty-free zones & shopping malls',
+    'hero.title':'Every moment of travel,\nyour companion',
+    'hero.subtitle':'A smart portal network for major airport duty-free zones and shopping complexes. From store info to dining matchmaking, travel smarter.',
+    'hero.cta1':'Browse portals','hero.cta2':'Explore dining match','hero.portals':'Portals live',
+    'stat.portals':'Portals','stat.stores':'Stores listed','stat.langs':'Languages','stat.meetings':'Special meetings',
+    'portals.eyebrow':'Phase 1 · Live','portals.title':'Currently live\nportals',
+    'portals.desc':'Starting from Incheon Airport and Azabudai Hills, compañero provides store info, floor guides, and dining matchmaking all in one place.',
+    'card.airport':'Airport Duty-Free','card.mall':'Shopping Complex',
+    'card.icnt1.desc':'Korea\'s premier international airport. Store, restaurant, and cafe guides with real-time business hours.',
+    'card.icnt2.desc':'SkyTeam dedicated terminal. The perfect guide for Korean Air, Delta and major carrier passengers.',
+    'card.azabudai.desc':'Tokyo\'s new landmark. Detailed info for 170+ stores from Hermès to teamLab, with a visit planner.',
+    'tag.dutyfree':'Duty-Free','tag.dining':'Dining Match','tag.notice':'Notices','tag.planner':'Visit Planner','tag.map':'Map','tag.floor':'Floor Guide','tag.stores170':'170+ Stores','tag2.mall':'Mall',
+    'card.icnt1.name':'Incheon International\nTerminal 1','card.icnt2.name':'Incheon International\nTerminal 2','card.azabudai.name':'Azabudai Hills\nGuide',
+    'p2.narita.name':'Narita International Airport','p2.narita.sub':'Narita International Airport · Gateway to Tokyo',
+    'p2.kansai.name':'Kansai International Airport','p2.kansai.sub':'Kansai International Airport · Gateway to Osaka / Kyoto',
+    'p2.fukuoka.name':'Fukuoka International Airport','p2.fukuoka.sub':'Fukuoka Airport · Largest airport in Kyushu',
+    'p2.roppongi.name':'Roppongi Hills','p2.roppongi.sub':'Roppongi Hills · Tokyo mixed-use cultural complex',
+    'p3.changi.name':'Singapore Changi Airport','p3.changi.sub':'Changi Airport · World\'s best airport',
+    'p3.hkia.name':'Hong Kong International Airport','p3.hkia.sub':'HKIA · Asia\'s largest aviation hub',
+    'p3.daxing.name':'Beijing Daxing International Airport','p3.daxing.sub':'Beijing Daxing · World\'s largest airport',
+    'p3.pudong.name':'Shanghai Pudong International Airport','p3.pudong.sub':'Shanghai Pudong · China\'s largest duty-free market',
+    'p3.dubai.name':'Dubai International Airport','p3.dubai.sub':'Dubai International · World\'s busiest airport',
+    'p3.cdg.name':'Paris Charles de Gaulle Airport','p3.cdg.sub':'CDG · Europe\'s largest duty-free shopping',
+    'p3.fra.name':'Frankfurt Airport','p3.fra.sub':'FRA · Europe\'s key transit hub',
+    'p3.lhr.name':'London Heathrow Airport','p3.lhr.sub':'LHR · Most international routes in Europe',
+    'p3.lax.name':'Los Angeles International Airport','p3.lax.sub':'LAX · Largest gateway in the US West',
+    'p3.jfk.name':'New York JFK International Airport','p3.jfk.sub':'JFK · America\'s largest international hub',
+    'p3.yyz.name':'Toronto Pearson International Airport','p3.yyz.sub':'YYZ · Canada\'s largest airport',
+    'p3.yvr.name':'Vancouver International Airport','p3.yvr.sub':'YVR · Gateway to western Canada',
+    'p3.gru.name':'São Paulo Guarulhos International Airport','p3.gru.sub':'GRU · South America\'s largest airport',
+    'roadmap.eyebrow':'Expansion Roadmap','roadmap.title':'Growing together\ntoward the world',
+    'roadmap.desc':'compañero expands beyond Asia to major airports and shopping complexes worldwide. Wherever travelers go, we\'ll be there.',
+    'phase2.badge':'Phase 2 · Coming Soon','phase2.title':'Japan\'s Major Airports & Tokyo Complexes',
+    'phase2.subtitle':'Building on our Incheon expertise, we expand to Japan\'s major international airports and Tokyo premium destinations.',
+    'phase3.badge':'Phase 3 · Global Expansion','phase3.title':'World\'s Major Hub Airports',
+    'phase3.subtitle':'We bring compañero to key hub airports across Asia, the Middle East, Europe, and the Americas. The same experience, everywhere.',
+    'region.asia':'Asia','region.china':'China','region.mideast':'Middle East','region.europe':'Europe','region.americas':'Americas',
+    'rstat.airports':'Target airports','rstat.continents':'Continents','rstat.langs':'Languages','rstat.meetings':'Connections ahead',
+    'feature.eyebrow':'Signature Feature','feature.title':'Shall we dine\ntogether?',
+    'feature.desc':'Same airport, same sky. Share a special meal with a fellow traveler before departure — safe, warm connections in the duty-free zone.',
+    'feat1.title':'Destination-first matching','feat1.desc':'We prioritize travelers heading to the same city for natural conversation starters.',
+    'feat2.title':'Safe meetings','feat2.desc':'Meetings happen only in duty-free zones, accessible only to boarding pass holders.',
+    'feat3.title':'5 languages','feat3.desc':'Connect in Korean, English, Japanese, Chinese, or Spanish. No language barriers.',
+    'chat.matched':'Match confirmed','chat.place':'Sushiyama · 2:30 PM',
+    'chat.msg1':'Hi! Is this your first time in Tokyo? 😊','chat.msg2':'Yes! Any restaurant recommendations?',
+    'chat.msg3':'I\'ve been to Tokyo 10+ times 🗾','chat.msg4':'Really? What a lucky match!',
+    'about.eyebrow':'About compañero','about.title':'Why compañero?',
+    'about.desc':'compañero means "companion" in Spanish. We\'ll be with you at every airport, every moment of travel.',
+    'about1.title':'Real-time info','about1.text':'Always up-to-date with official data on hours, pricing, and amenities.',
+    'about2.title':'Smart matching','about2.text':'AI-powered algorithm analyzes destination, language, and preferences to find your ideal travel companion.',
+    'about3.title':'Privacy first','about3.text':'Chat history is deleted immediately after dining. Personal data is auto-deleted after 24 hours.',
+    'contact.eyebrow':'Contact','contact.title':'Let\'s build together',
+    'contact.desc':'New portal proposals, partnership inquiries, and feedback are all welcome.',
+    'contact.email':'Email','contact.live':'Live portals','contact.liveVal':'Incheon T1 · T2 · Azabudai Hills',
+    'contact.upcoming':'Coming soon','contact.upcomingVal':'Narita · Kansai · Fukuoka · Roppongi Hills & more',
+    'form.name':'Name','form.email':'Email','form.type':'Inquiry type',
+    'form.opt1':'Partnership / Portal proposal','form.opt2':'Feedback','form.opt3':'Bug report','form.opt4':'Other',
+    'form.message':'Message','form.submit':'Send message',
+    'footer.copy':'© 2026 compañero · Independent service · Not an official facility website',
+  },
+  ja: {
+    'nav.portals':'ポータル','nav.roadmap':'ロードマップ','nav.feature':'食事マッチング','nav.about':'紹介','nav.contact':'お問い合わせ',
+    'hero.eyebrow':'空港免税エリア・複合施設スマートガイド',
+    'hero.title':'旅のすべての瞬間、\nともに歩む仲間',
+    'hero.subtitle':'世界の主要空港免税エリアと複合施設のためのスマートポータルネットワーク。店舗情報から食事マッチングまで、旅をもっと特別に。',
+    'hero.cta1':'ポータルを見る','hero.cta2':'食事マッチングについて','hero.portals':'ポータル稼働中',
+    'stat.portals':'運営ポータル','stat.stores':'登録店舗','stat.langs':'対応言語','stat.meetings':'特別な出会い',
+    'portals.eyebrow':'フェーズ1 · 運営中','portals.title':'現在運営中の\nポータル',
+    'portals.desc':'仁川国際空港と麻布台ヒルズからスタートしたcompañero。店舗情報、フロア案内、食事マッチングを一か所で。',
+    'card.airport':'空港免税エリア','card.mall':'複合施設',
+    'card.icnt1.desc':'韓国を代表する国際空港。免税店、レストラン、カフェガイドとリアルタイム営業情報を提供。',
+    'card.icnt2.desc':'スカイチーム専用ターミナル。大韓航空、デルタなど主要航空会社利用者向けの完璧なガイド。',
+    'card.azabudai.desc':'東京・六本木の新ランドマーク。エルメスからチームラボまで170店以上の詳細情報と来館プランナー。',
+    'tag.dutyfree':'免税ショッピング','tag.dining':'食事マッチング','tag.notice':'お知らせ','tag.planner':'来館プランナー','tag.map':'地図','tag.floor':'フロア案内','tag.stores170':'170以上の店舗','tag2.mall':'複合施設',
+    'card.icnt1.name':'仁川国際空港\n第1ターミナル','card.icnt2.name':'仁川国際空港\n第2ターミナル','card.azabudai.name':'麻布台ヒルズ\nガイド',
+    'p2.narita.name':'成田国際空港','p2.narita.sub':'Narita International Airport · 東京の玄関口',
+    'p2.kansai.name':'関西国際空港','p2.kansai.sub':'Kansai International Airport · 大阪・京都の玄関口',
+    'p2.fukuoka.name':'福岡国際空港','p2.fukuoka.sub':'Fukuoka Airport · 九州最大の空港',
+    'p2.roppongi.name':'六本木ヒルズ','p2.roppongi.sub':'Roppongi Hills · 東京の複合文化施設',
+    'p3.changi.name':'シンガポール・チャンギ国際空港','p3.changi.sub':'Changi Airport · 世界最高の空港',
+    'p3.hkia.name':'香港国際空港','p3.hkia.sub':'HKIA · アジア最大の航空ハブ',
+    'p3.daxing.name':'北京大興国際空港','p3.daxing.sub':'Beijing Daxing · 世界最大規模の空港',
+    'p3.pudong.name':'上海浦東国際空港','p3.pudong.sub':'Shanghai Pudong · 中国最大の免税市場',
+    'p3.dubai.name':'ドバイ国際空港','p3.dubai.sub':'Dubai International · 世界最多利用者数の空港',
+    'p3.cdg.name':'パリ・シャルル・ド・ゴール空港','p3.cdg.sub':'CDG · ヨーロッパ最大の免税ショッピング',
+    'p3.fra.name':'フランクフルト空港','p3.fra.sub':'FRA · ヨーロッパの主要乗り継ぎハブ',
+    'p3.lhr.name':'ロンドン・ヒースロー空港','p3.lhr.sub':'LHR · ヨーロッパ最多国際線運航',
+    'p3.lax.name':'ロサンゼルス国際空港','p3.lax.sub':'LAX · 米国西部最大の玄関口',
+    'p3.jfk.name':'ニューヨーク・JFK国際空港','p3.jfk.sub':'JFK · 米国最大の国際ハブ',
+    'p3.yyz.name':'トロント・ピアソン国際空港','p3.yyz.sub':'YYZ · カナダ最大の空港',
+    'p3.yvr.name':'バンクーバー国際空港','p3.yvr.sub':'YVR · カナダ西部の玄関口',
+    'p3.gru.name':'サンパウロ・グアルーリョス国際空港','p3.gru.sub':'GRU · 南米最大の空港',
+    'roadmap.eyebrow':'拡張ロードマップ','roadmap.title':'世界へ向かって\nともに成長します',
+    'roadmap.desc':'compañeroはアジアを越えて世界の主要空港と複合施設へ拡張します。旅行者がいるすべての場所に。',
+    'phase2.badge':'フェーズ2 · 近日公開','phase2.title':'日本主要空港 & 東京複合施設',
+    'phase2.subtitle':'仁川空港で培ったノウハウを活かし、日本主要国際空港と東京プレミアム施設へ拡張します。',
+    'phase3.badge':'フェーズ3 · グローバル展開','phase3.title':'世界の主要ハブ空港',
+    'phase3.subtitle':'アジア、中東、欧州、アメリカ大陸の主要ハブ空港へcompañeroを展開。どこでも同じ体験を。',
+    'region.asia':'アジア','region.china':'中国','region.mideast':'中東','region.europe':'ヨーロッパ','region.americas':'アメリカ大陸',
+    'rstat.airports':'目標空港','rstat.continents':'大陸','rstat.langs':'対応言語','rstat.meetings':'続く出会い',
+    'feature.eyebrow':'シグネチャー機能','feature.title':'一緒に食事\nしませんか？',
+    'feature.desc':'同じ空港、同じ空路。出発前に見知らぬ旅行者と特別な食事を。安全な免税エリアでの温かな出会い。',
+    'feat1.title':'目的地優先マッチング','feat1.desc':'同じ都市に向かう旅行者を優先的につなぎます。',
+    'feat2.title':'安全な出会い','feat2.desc':'搭乗券所持者のみ入場可能な免税エリアでの出会い。',
+    'feat3.title':'5言語対応','feat3.desc':'韓国語、英語、日本語、中国語、スペイン語で交流できます。',
+    'chat.matched':'マッチング確定','chat.place':'スシヤマ · 午後2:30',
+    'chat.msg1':'こんにちは！東京は初めてですか？😊','chat.msg2':'はい！おすすめのお店を教えてください',
+    'chat.msg3':'東京10回以上行ってます🗾','chat.msg4':'本当に？ラッキーなマッチングですね！',
+    'about.eyebrow':'compañeroについて','about.title':'なぜcompañeroなのか？',
+    'about.desc':'スペイン語で「仲間」を意味するcompañero。世界のどの空港でも、旅のすべての瞬間ともに。',
+    'about1.title':'リアルタイム情報','about1.text':'営業時間、価格帯、利便情報を常に最新の状態で提供。',
+    'about2.title':'スマートマッチング','about2.text':'AIアルゴリズムが目的地、言語、性向を分析し最適な旅の仲間をつなぎます。',
+    'about3.title':'プライバシー保護','about3.text':'食事完了後チャット履歴は即削除。個人情報は24時間後に自動削除。',
+    'contact.eyebrow':'お問い合わせ','contact.title':'ともに作りましょう',
+    'contact.desc':'新しいポータル提案、パートナーシップ、ご意見はすべて歓迎します。',
+    'contact.email':'メール','contact.live':'運営中','contact.liveVal':'仁川空港T1・T2・麻布台ヒルズ',
+    'contact.upcoming':'近日公開','contact.upcomingVal':'成田・関西・福岡・六本木ヒルズ 他',
+    'form.name':'お名前','form.email':'メール','form.type':'お問い合わせ種別',
+    'form.opt1':'パートナーシップ / ポータル追加提案','form.opt2':'サービス改善のご意見','form.opt3':'バグ報告','form.opt4':'その他',
+    'form.message':'メッセージ','form.submit':'送信する',
+    'footer.copy':'© 2026 compañero · 個人運営サービス · 各施設の公式サイトではありません',
+  },
+  zh: {
+    'nav.portals':'门户','nav.roadmap':'路线图','nav.feature':'餐饮配对','nav.about':'关于','nav.contact':'联系',
+    'hero.eyebrow':'机场免税区 · 综合商场智能导览',
+    'hero.title':'旅途中的每一刻，\n与您同行',
+    'hero.subtitle':'为世界主要机场免税区和综合商场打造的智能门户网络。从商店信息到餐饮匹配，让旅行更特别。',
+    'hero.cta1':'浏览门户','hero.cta2':'了解餐饮配对','hero.portals':'正在运营',
+    'stat.portals':'运营门户','stat.stores':'入驻商店','stat.langs':'支持语言','stat.meetings':'特别相遇',
+    'portals.eyebrow':'第一阶段 · 运营中','portals.title':'当前运营中的\n门户',
+    'portals.desc':'从仁川国际机场和麻布台之丘起步，compañero提供商店信息、楼层导览和餐饮配对一站式服务。',
+    'card.airport':'机场免税区','card.mall':'综合商场',
+    'card.icnt1.desc':'韩国代表性国际机场。提供免税店、餐厅、咖啡馆导览及实时营业信息。',
+    'card.icnt2.desc':'天合联盟专属航站楼。大韩航空、达美等主要航空公司旅客的完整指南。',
+    'card.azabudai.desc':'东京六本木新地标。爱马仕到teamLab，170余家商店的详细信息及参观规划器。',
+    'tag.dutyfree':'免税购物','tag.dining':'餐饮配对','tag.notice':'公告','tag.planner':'参观规划','tag.map':'地图','tag.floor':'楼层导览','tag.stores170':'170+家商店','tag2.mall':'综合商场',
+    'card.icnt1.name':'仁川国际机场\n第1航站楼','card.icnt2.name':'仁川国际机场\n第2航站楼','card.azabudai.name':'麻布台之丘\n导览',
+    'p2.narita.name':'成田国际机场','p2.narita.sub':'Narita International Airport · 东京门户',
+    'p2.kansai.name':'关西国际机场','p2.kansai.sub':'Kansai International Airport · 大阪/京都门户',
+    'p2.fukuoka.name':'福冈国际机场','p2.fukuoka.sub':'Fukuoka Airport · 九州最大机场',
+    'p2.roppongi.name':'六本木之丘','p2.roppongi.sub':'Roppongi Hills · 东京综合文化购物中心',
+    'p3.changi.name':'新加坡樟宜机场','p3.changi.sub':'Changi Airport · 全球最佳机场',
+    'p3.hkia.name':'香港国际机场','p3.hkia.sub':'HKIA · 亚洲最大航空枢纽',
+    'p3.daxing.name':'北京大兴国际机场','p3.daxing.sub':'北京大兴 · 全球最大规模机场',
+    'p3.pudong.name':'上海浦东国际机场','p3.pudong.sub':'上海浦东 · 中国最大免税市场',
+    'p3.dubai.name':'迪拜国际机场','p3.dubai.sub':'Dubai International · 全球旅客最多的机场',
+    'p3.cdg.name':'巴黎戴高乐机场','p3.cdg.sub':'CDG · 欧洲最大免税购物',
+    'p3.fra.name':'法兰克福机场','p3.fra.sub':'FRA · 欧洲核心中转枢纽',
+    'p3.lhr.name':'伦敦希思罗机场','p3.lhr.sub':'LHR · 欧洲国际航线最多',
+    'p3.lax.name':'洛杉矶国际机场','p3.lax.sub':'LAX · 美国西部最大门户',
+    'p3.jfk.name':'纽约肯尼迪国际机场','p3.jfk.sub':'JFK · 美国最大国际枢纽',
+    'p3.yyz.name':'多伦多皮尔逊国际机场','p3.yyz.sub':'YYZ · 加拿大最大机场',
+    'p3.yvr.name':'温哥华国际机场','p3.yvr.sub':'YVR · 加拿大西部门户',
+    'p3.gru.name':'圣保罗瓜鲁柳斯国际机场','p3.gru.sub':'GRU · 南美最大机场',
+    'roadmap.eyebrow':'扩展路线图','roadmap.title':'携手迈向世界，\n共同成长',
+    'roadmap.desc':'compañero超越亚洲，向全球主要机场和综合商场扩展。旅行者在哪里，我们就在哪里。',
+    'phase2.badge':'第二阶段 · 即将推出','phase2.title':'日本主要机场 & 东京综合设施',
+    'phase2.subtitle':'依托仁川机场积累的经验，扩展至日本主要国际机场和东京优质综合设施。',
+    'phase3.badge':'第三阶段 · 全球扩张','phase3.title':'世界主要枢纽机场',
+    'phase3.subtitle':'将compañero带到亚洲、中东、欧洲和美洲的核心枢纽机场。无论身在何处，同样的体验。',
+    'region.asia':'亚洲','region.china':'中国','region.mideast':'中东','region.europe':'欧洲','region.americas':'美洲',
+    'rstat.airports':'目标机场','rstat.continents':'大洲','rstat.langs':'支持语言','rstat.meetings':'未来相遇',
+    'feature.eyebrow':'特色功能','feature.title':'我们一起\n用餐吧？',
+    'feature.desc':'同一机场，同一片天空。出发前与陌生旅行者共享一顿特别的餐食。在安全的免税区里温暖相遇。',
+    'feat1.title':'目的地优先匹配','feat1.desc':'优先连接前往同一城市的旅行者，让对话自然展开。',
+    'feat2.title':'安全会面','feat2.desc':'仅在持登机牌方可进入的免税区内进行会面，安全有保障。',
+    'feat3.title':'5种语言支持','feat3.desc':'用韩语、英语、日语、中文或西班牙语交流，跨越语言障碍。',
+    'chat.matched':'配对成功','chat.place':'寿司山 · 下午2:30',
+    'chat.msg1':'您好！第一次去东京吗？😊','chat.msg2':'是的！请推荐一些餐厅吧',
+    'chat.msg3':'我去过东京10次以上 🗾','chat.msg4':'真的吗？真是幸运的配对！',
+    'about.eyebrow':'关于compañero','about.title':'为什么选择compañero？',
+    'about.desc':'compañero在西班牙语中意为"同伴"。无论在世界哪个机场，旅途的每一刻我们都与您同行。',
+    'about1.title':'实时信息','about1.text':'营业时间、价格区间、便利设施信息始终保持最新。',
+    'about2.title':'智能匹配','about2.text':'AI算法分析目的地、语言和偏好，为您找到最合适的旅行伙伴。',
+    'about3.title':'隐私保护','about3.text':'用餐结束后聊天记录立即删除，个人信息24小时后自动删除。',
+    'contact.eyebrow':'联系我们','contact.title':'一起共同打造',
+    'contact.desc':'欢迎新门户提案、合作咨询和改进建议。',
+    'contact.email':'邮箱','contact.live':'运营中','contact.liveVal':'仁川机场T1 · T2 · 麻布台之丘',
+    'contact.upcoming':'即将推出','contact.upcomingVal':'成田 · 关西 · 福冈 · 六本木之丘 等',
+    'form.name':'姓名','form.email':'邮箱','form.type':'咨询类型',
+    'form.opt1':'合作 / 新门户提案','form.opt2':'服务改进建议','form.opt3':'问题反馈','form.opt4':'其他',
+    'form.message':'留言','form.submit':'发送留言',
+    'footer.copy':'© 2026 compañero · 个人运营服务 · 非各设施官方网站',
+  },
+  es: {
+    'nav.portals':'Portales','nav.roadmap':'Hoja de ruta','nav.feature':'Citas gastronómicas','nav.about':'Nosotros','nav.contact':'Contacto',
+    'hero.eyebrow':'Guía inteligente para zonas duty-free y centros comerciales',
+    'hero.title':'En cada momento del viaje,\ntu compañero',
+    'hero.subtitle':'Una red de portales inteligentes para zonas duty-free y complejos comerciales de los principales aeropuertos del mundo.',
+    'hero.cta1':'Ver portales','hero.cta2':'Conocer el matchmaking','hero.portals':'Portales activos',
+    'stat.portals':'Portales','stat.stores':'Tiendas','stat.langs':'Idiomas','stat.meetings':'Encuentros únicos',
+    'portals.eyebrow':'Fase 1 · En operación','portals.title':'Portales\nactualmente activos',
+    'portals.desc':'Comenzando en el Aeropuerto de Incheon y Azabudai Hills, compañero ofrece información de tiendas, guías de planta y matchmaking gastronómico.',
+    'card.airport':'Zona Duty-Free','card.mall':'Centro Comercial',
+    'card.icnt1.desc':'El principal aeropuerto internacional de Corea. Guías de tiendas duty-free, restaurantes y cafés con horarios en tiempo real.',
+    'card.icnt2.desc':'Terminal exclusiva de SkyTeam. La guía perfecta para pasajeros de Korean Air, Delta y otras aerolíneas principales.',
+    'card.azabudai.desc':'El nuevo hito de Roppongi, Tokio. Información detallada de 170+ tiendas, de Hermès a teamLab, con planificador de visitas.',
+    'tag.dutyfree':'Duty-Free','tag.dining':'Citas gastronómicas','tag.notice':'Avisos','tag.planner':'Planificador','tag.map':'Mapa','tag.floor':'Guía de planta','tag.stores170':'170+ tiendas','tag2.mall':'Centro comercial',
+    'card.icnt1.name':'Aeropuerto Internacional de Incheon\nTerminal 1','card.icnt2.name':'Aeropuerto Internacional de Incheon\nTerminal 2','card.azabudai.name':'Azabudai Hills\nGuía',
+    'p2.narita.name':'Aeropuerto Internacional de Narita','p2.narita.sub':'Narita International Airport · Puerta de entrada a Tokio',
+    'p2.kansai.name':'Aeropuerto Internacional de Kansai','p2.kansai.sub':'Kansai International Airport · Puerta de entrada a Osaka/Kioto',
+    'p2.fukuoka.name':'Aeropuerto Internacional de Fukuoka','p2.fukuoka.sub':'Fukuoka Airport · Aeropuerto más grande de Kyushu',
+    'p2.roppongi.name':'Roppongi Hills','p2.roppongi.sub':'Roppongi Hills · Complejo cultural y comercial de Tokio',
+    'p3.changi.name':'Aeropuerto de Singapur Changi','p3.changi.sub':'Changi Airport · El mejor aeropuerto del mundo',
+    'p3.hkia.name':'Aeropuerto Internacional de Hong Kong','p3.hkia.sub':'HKIA · El mayor hub aéreo de Asia',
+    'p3.daxing.name':'Aeropuerto Internacional de Pekín Daxing','p3.daxing.sub':'Beijing Daxing · El aeropuerto más grande del mundo',
+    'p3.pudong.name':'Aeropuerto Internacional de Shanghái Pudong','p3.pudong.sub':'Shanghai Pudong · Mayor mercado duty-free de China',
+    'p3.dubai.name':'Aeropuerto Internacional de Dubái','p3.dubai.sub':'Dubai International · El aeropuerto más transitado del mundo',
+    'p3.cdg.name':'Aeropuerto Charles de Gaulle de París','p3.cdg.sub':'CDG · Las mayores compras duty-free de Europa',
+    'p3.fra.name':'Aeropuerto de Fráncfort','p3.fra.sub':'FRA · El principal hub de tránsito de Europa',
+    'p3.lhr.name':'Aeropuerto de Londres Heathrow','p3.lhr.sub':'LHR · Más rutas internacionales en Europa',
+    'p3.lax.name':'Aeropuerto Internacional de Los Ángeles','p3.lax.sub':'LAX · La mayor puerta de entrada al oeste de EE.UU.',
+    'p3.jfk.name':'Aeropuerto Internacional JFK de Nueva York','p3.jfk.sub':'JFK · El mayor hub internacional de EE.UU.',
+    'p3.yyz.name':'Aeropuerto Internacional Pearson de Toronto','p3.yyz.sub':'YYZ · El aeropuerto más grande de Canadá',
+    'p3.yvr.name':'Aeropuerto Internacional de Vancouver','p3.yvr.sub':'YVR · Puerta de entrada al oeste de Canadá',
+    'p3.gru.name':'Aeropuerto Internacional de São Paulo Guarulhos','p3.gru.sub':'GRU · El aeropuerto más grande de Sudamérica',
+    'roadmap.eyebrow':'Hoja de ruta de expansión','roadmap.title':'Creciendo juntos\nhacia el mundo',
+    'roadmap.desc':'compañero se expande más allá de Asia hacia los principales aeropuertos y centros comerciales del mundo.',
+    'phase2.badge':'Fase 2 · Próximamente','phase2.title':'Principales aeropuertos de Japón y complejos de Tokio',
+    'phase2.subtitle':'Aprovechando nuestra experiencia en Incheon, nos expandimos a los principales aeropuertos internacionales de Japón.',
+    'phase3.badge':'Fase 3 · Expansión global','phase3.title':'Principales aeropuertos hub del mundo',
+    'phase3.subtitle':'Llevamos compañero a los aeropuertos hub de Asia, Oriente Medio, Europa y América. La misma experiencia en todas partes.',
+    'region.asia':'Asia','region.china':'China','region.mideast':'Oriente Medio','region.europe':'Europa','region.americas':'Américas',
+    'rstat.airports':'Aeropuertos objetivo','rstat.continents':'Continentes','rstat.langs':'Idiomas','rstat.meetings':'Encuentros por venir',
+    'feature.eyebrow':'Función estrella','feature.title':'¿Comemos\njuntos?',
+    'feature.desc':'Mismo aeropuerto, mismo cielo. Comparte una comida especial con un viajero antes de partir, en la segura zona duty-free.',
+    'feat1.title':'Matching por destino','feat1.desc':'Priorizamos viajeros que van al mismo destino para conversaciones naturales.',
+    'feat2.title':'Encuentros seguros','feat2.desc':'Los encuentros ocurren solo en zonas duty-free, accesibles únicamente con tarjeta de embarque.',
+    'feat3.title':'5 idiomas','feat3.desc':'Conéctate en coreano, inglés, japonés, chino o español. Sin barreras de idioma.',
+    'chat.matched':'Match confirmado','chat.place':'Sushiyama · 2:30 PM',
+    'chat.msg1':'¡Hola! ¿Es tu primera vez en Tokio? 😊','chat.msg2':'¡Sí! ¿Me recomiendas restaurantes?',
+    'chat.msg3':'¡He estado en Tokio más de 10 veces! 🗾','chat.msg4':'¿En serio? ¡Qué suerte con el match!',
+    'about.eyebrow':'Sobre compañero','about.title':'¿Por qué compañero?',
+    'about.desc':'compañero significa "acompañante" en español. En cualquier aeropuerto del mundo, en cada momento del viaje.',
+    'about1.title':'Información en tiempo real','about1.text':'Horarios, precios y comodidades siempre actualizados.',
+    'about2.title':'Matching inteligente','about2.text':'Algoritmo de IA que analiza destino, idioma y preferencias para encontrar tu compañero de viaje ideal.',
+    'about3.title':'Privacidad garantizada','about3.text':'El historial de chat se elimina inmediatamente tras la comida. Los datos personales se borran automáticamente a las 24 horas.',
+    'contact.eyebrow':'Contacto','contact.title':'Construyamos juntos',
+    'contact.desc':'Propuestas de nuevos portales, consultas de asociación y sugerencias son bienvenidas.',
+    'contact.email':'Email','contact.live':'En operación','contact.liveVal':'Incheon T1 · T2 · Azabudai Hills',
+    'contact.upcoming':'Próximamente','contact.upcomingVal':'Narita · Kansai · Fukuoka · Roppongi Hills y más',
+    'form.name':'Nombre','form.email':'Email','form.type':'Tipo de consulta',
+    'form.opt1':'Alianza / Propuesta de portal','form.opt2':'Sugerencias de mejora','form.opt3':'Reporte de error','form.opt4':'Otro',
+    'form.message':'Mensaje','form.submit':'Enviar mensaje',
+    'footer.copy':'© 2026 compañero · Servicio independiente · No es el sitio oficial de las instalaciones',
+  }
+};
+
+// ===== 언어 전환 (버그 수정: event 대신 btn 파라미터 사용) =====
+let currentLang = 'ko';
+
+function setLang(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyLang(lang);
+}
+
+function applyLang(lang) {
+  const t = i18n[lang] || i18n.ko;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (!t[key]) return;
+    const val = t[key];
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+      el.placeholder = val;
+    } else if (el.tagName === 'OPTION') {
+      el.textContent = val;
+    } else {
+      // \n을 <br>로 처리
+      if (val.includes('\n')) {
+        el.innerHTML = val.replace(/\n/g, '<br>');
+      } else {
+        el.textContent = val;
+      }
+    }
+  });
+}
+
+// ===== 폼 제출 =====
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  const t = i18n[currentLang] || i18n.ko;
+  btn.textContent = currentLang === 'ko' ? '전송되었습니다 ✓' : currentLang === 'ja' ? '送信しました ✓' : currentLang === 'zh' ? '已发送 ✓' : 'Sent ✓';
+  btn.style.background = 'var(--accent)';
+  setTimeout(() => { btn.textContent = t['form.submit'] || '메시지 보내기'; btn.style.background = ''; }, 3000);
+}
+
+// ===== Intersection Observer =====
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ===== 카운터 애니메이션 =====
+let count = 0;
+const timer = setInterval(() => {
+  count++;
+  document.getElementById('hero-count').textContent = count;
+  if (count >= 3) clearInterval(timer);
+}, 300);
+</script>
+</body>
+</html>
