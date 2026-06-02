@@ -568,18 +568,18 @@
         </div>
       </div>
     </div>
-    <form class="contact-form fade-in" onsubmit="handleSubmit(event)">
+    <form class="contact-form fade-in" id="contact-form" onsubmit="handleSubmit(event)">
       <div class="form-group">
         <label class="form-label" data-i18n="form.name">이름</label>
-        <input type="text" class="form-input" placeholder="홍길동">
+        <input type="text" name="name" id="form-name" class="form-input" placeholder="홍길동" required>
       </div>
       <div class="form-group">
         <label class="form-label" data-i18n="form.email">이메일</label>
-        <input type="email" class="form-input" placeholder="hello@example.com">
+        <input type="email" name="email" id="form-email" class="form-input" placeholder="hello@example.com" required>
       </div>
       <div class="form-group">
         <label class="form-label" data-i18n="form.type">문의 유형</label>
-        <select class="form-input">
+        <select name="type" class="form-input">
           <option data-i18n="form.opt1">파트너십 / 포털 추가 제안</option>
           <option data-i18n="form.opt2">서비스 개선 의견</option>
           <option data-i18n="form.opt3">버그 신고</option>
@@ -588,9 +588,9 @@
       </div>
       <div class="form-group">
         <label class="form-label" data-i18n="form.message">메시지</label>
-        <textarea class="form-textarea" placeholder="문의 내용을 입력해주세요."></textarea>
+        <textarea name="message" class="form-textarea" placeholder="문의 내용을 입력해주세요." required></textarea>
       </div>
-      <button type="submit" class="btn-primary" style="align-self:flex-start" data-i18n="form.submit">메시지 보내기</button>
+      <button type="submit" class="btn-primary" id="submit-btn" style="align-self:flex-start" data-i18n="form.submit">메시지 보내기</button>
     </form>
   </div>
 </section>
@@ -952,14 +952,77 @@ function applyLang(lang) {
   });
 }
 
-// ===== 폼 제출 =====
-function handleSubmit(e) {
+// ===== 폼 제출 (Formspree 실제 발송) =====
+// ⚠️ FORMSPREE_ENDPOINT를 실제 Formspree URL로 교체하세요
+// 예: 'https://formspree.io/f/xabc1234'
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xredndoa';
+
+async function handleSubmit(e) {
   e.preventDefault();
-  const btn = e.target.querySelector('button[type=submit]');
+  const form = e.target;
+  const btn = document.getElementById('submit-btn');
   const t = i18n[currentLang] || i18n.ko;
-  btn.textContent = currentLang === 'ko' ? '전송되었습니다 ✓' : currentLang === 'ja' ? '送信しました ✓' : currentLang === 'zh' ? '已发送 ✓' : 'Sent ✓';
-  btn.style.background = 'var(--accent)';
-  setTimeout(() => { btn.textContent = t['form.submit'] || '메시지 보내기'; btn.style.background = ''; }, 3000);
+
+  // 입력값 검증
+  const name = document.getElementById('form-name').value.trim();
+  const email = document.getElementById('form-email').value.trim();
+  if (!name || !email) return;
+
+  // 버튼 로딩 상태
+  btn.textContent = '전송 중...';
+  btn.style.background = 'var(--muted)';
+  btn.disabled = true;
+
+  // Formspree 미설정 시 안내
+  if (FORMSPREE_ENDPOINT === 'REPLACE_WITH_YOUR_FORMSPREE_URL') {
+    setTimeout(() => {
+      btn.textContent = '⚠️ Formspree 설정 필요';
+      btn.style.background = '#C9614A';
+      btn.disabled = false;
+      setTimeout(() => {
+        btn.textContent = t['form.submit'] || '메시지 보내기';
+        btn.style.background = '';
+      }, 3000);
+    }, 500);
+    return;
+  }
+
+  try {
+    const data = new FormData(form);
+    const response = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      body: data,
+      headers: { 'Accept': 'application/json' },
+    });
+
+    if (response.ok) {
+      // 성공
+      btn.textContent = currentLang === 'ko' ? '전송되었습니다 ✓'
+        : currentLang === 'ja' ? '送信しました ✓'
+        : currentLang === 'zh' ? '已发送 ✓'
+        : currentLang === 'es' ? 'Enviado ✓'
+        : 'Sent ✓';
+      btn.style.background = '#16A34A';
+      btn.disabled = false;
+      form.reset();
+      setTimeout(() => {
+        btn.textContent = t['form.submit'] || '메시지 보내기';
+        btn.style.background = '';
+      }, 4000);
+    } else {
+      throw new Error('서버 오류');
+    }
+  } catch (err) {
+    // 실패
+    btn.textContent = currentLang === 'ko' ? '전송 실패 — 다시 시도해주세요'
+      : 'Failed — Please try again';
+    btn.style.background = '#C9614A';
+    btn.disabled = false;
+    setTimeout(() => {
+      btn.textContent = t['form.submit'] || '메시지 보내기';
+      btn.style.background = '';
+    }, 4000);
+  }
 }
 
 // ===== Intersection Observer =====
