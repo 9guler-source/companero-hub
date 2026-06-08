@@ -28,8 +28,124 @@
   .lang-btn { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.3rem 0.55rem; background: none; border: 1px solid var(--border); color: var(--muted); cursor: pointer; transition: all 0.2s; border-radius: var(--radius); }
   .lang-btn:hover, .lang-btn.active { background: var(--ink); color: var(--sand); border-color: var(--ink); }
 
-  /* HERO */
-  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 8rem 3rem 4rem; position: relative; overflow: hidden; }
+  /* SAFETY POPUP */
+  .popup-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(26,22,20,0.7);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    animation: fadeIn 0.4s ease;
+  }
+  .popup-overlay.hidden { display: none; }
+  .popup-box {
+    background: var(--sand);
+    border-radius: 8px;
+    max-width: 480px;
+    width: 100%;
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    box-shadow: 0 24px 64px rgba(26,22,20,0.25);
+    animation: slideUp 0.4s ease;
+  }
+  .popup-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 0.25rem;
+  }
+  .popup-logo em { color: var(--accent); font-style: italic; }
+  .popup-tagline {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.75rem;
+  }
+  .popup-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .popup-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 1.75rem;
+  }
+  .popup-items li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.88rem;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .popup-items li .icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+  }
+  .popup-items li strong {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.1rem;
+  }
+  .popup-items li span {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .popup-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+  .popup-note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1.75rem;
+    background: rgba(184,147,74,0.08);
+    border-left: 3px solid var(--gold);
+    padding: 0.75rem 1rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .popup-btn {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--ink);
+    color: var(--sand);
+    border: none;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .popup-btn:hover { background: var(--accent); }
+  .popup-skip {
+    display: block;
+    text-align: center;
+    margin-top: 0.85rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    width: 100%;
+  }
+  .popup-skip:hover { color: var(--ink); }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
   .hero::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle at 70% 30%, rgba(201,97,74,0.06) 0%, transparent 50%), radial-gradient(circle at 20% 80%, rgba(184,147,74,0.05) 0%, transparent 40%); }
   .hero-text { position: relative; z-index: 1; }
   .hero-eyebrow { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.5rem; }
@@ -216,6 +332,61 @@
 </style>
 </head>
 <body>
+
+<!-- 안전 안내 팝업 -->
+<div class="popup-overlay" id="safetyPopup">
+  <div class="popup-box">
+    <div class="popup-logo">compa<em>ñ</em>ero</div>
+    <div class="popup-tagline" data-i18n="popup.tagline">여행의 모든 순간, 함께하는 동반자</div>
+
+    <div class="popup-title">🛡️ <span data-i18n="popup.title">안전하게 사용하세요</span></div>
+
+    <ul class="popup-items">
+      <li>
+        <span class="icon">📱</span>
+        <div>
+          <strong data-i18n="popup.item1.title">앱 설치 없음</strong>
+          <span data-i18n="popup.item1.desc">웹 브라우저에서 바로 실행됩니다. 기기에 아무것도 설치되지 않습니다.</span>
+        </div>
+      </li>
+      <li>
+        <span class="icon">🔒</span>
+        <div>
+          <strong data-i18n="popup.item2.title">HTTPS 보안 연결</strong>
+          <span data-i18n="popup.item2.desc">주소창의 자물쇠 아이콘으로 보안 연결을 확인하세요.</span>
+        </div>
+      </li>
+      <li>
+        <span class="icon">🚫</span>
+        <div>
+          <strong data-i18n="popup.item3.title">개인정보 최소 수집</strong>
+          <span data-i18n="popup.item3.desc">이름·이메일·전화번호를 수집하지 않습니다. 닉네임과 국적만 입력합니다.</span>
+        </div>
+      </li>
+      <li>
+        <span class="icon">⏱️</span>
+        <div>
+          <strong data-i18n="popup.item4.title">24시간 후 자동 삭제</strong>
+          <span data-i18n="popup.item4.desc">입력된 정보는 24시간 후 자동으로 삭제됩니다.</span>
+        </div>
+      </li>
+      <li>
+        <span class="icon">☁️</span>
+        <div>
+          <strong data-i18n="popup.item5.title">글로벌 신뢰 호스팅</strong>
+          <span data-i18n="popup.item5.desc">Vercel 플랫폼 기반 — 넷플릭스, 에어비앤비가 사용하는 인프라입니다.</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="popup-note" data-i18n="popup.note">
+      바이러스 감염 걱정 없이 사용하세요. compañero는 웹 브라우저에서만 작동하므로 바이러스 감염 경로 자체가 존재하지 않습니다.
+    </div>
+
+    <button class="popup-btn" onclick="closePopup()" data-i18n="popup.btn">안심하고 시작하기 →</button>
+    <button class="popup-skip" onclick="closePopup(true)" data-i18n="popup.skip">다시 보지 않기</button>
+  </div>
+</div>
 
 <!-- NAV -->
 <nav>
@@ -628,7 +799,21 @@ const i18n = {
     'card.icnt1.desc':'대한민국 대표 국제공항. 면세 매장, 식당, 카페 가이드와 실시간 영업 정보를 제공합니다.',
     'card.icnt2.desc':'스카이팀 전용 터미널. 대한항공, 델타 등 주요 항공사 이용객을 위한 완벽한 가이드.',
     'card.azabudai.desc':'도쿄 롯폰기의 새로운 랜드마크. 에르메스부터 팀랩까지, 170여 개 매장의 상세 정보와 방문 플래너.',
-    'tag.dutyfree':'면세 쇼핑','tag.dining':'식사 매칭','tag.notice':'공지사항','tag.planner':'방문 플래너','tag.map':'지도','tag.floor':'층별 안내','tag.stores170':'170+ 매장','tag2.mall':'복합몰',
+    'popup.tagline':'여행의 모든 순간, 함께하는 동반자',
+    'popup.title':'안전하게 사용하세요',
+    'popup.item1.title':'앱 설치 없음',
+    'popup.item1.desc':'웹 브라우저에서 바로 실행됩니다. 기기에 아무것도 설치되지 않습니다.',
+    'popup.item2.title':'HTTPS 보안 연결',
+    'popup.item2.desc':'주소창의 자물쇠 아이콘으로 보안 연결을 확인하세요.',
+    'popup.item3.title':'개인정보 최소 수집',
+    'popup.item3.desc':'이름·이메일·전화번호를 수집하지 않습니다. 닉네임과 국적만 입력합니다.',
+    'popup.item4.title':'24시간 후 자동 삭제',
+    'popup.item4.desc':'입력된 정보는 24시간 후 자동으로 삭제됩니다.',
+    'popup.item5.title':'글로벌 신뢰 호스팅',
+    'popup.item5.desc':'Vercel 플랫폼 기반 — 넷플릭스, 에어비앤비가 사용하는 인프라입니다.',
+    'popup.note':'바이러스 감염 걱정 없이 사용하세요. compañero는 웹 브라우저에서만 작동하므로 바이러스 감염 경로 자체가 존재하지 않습니다.',
+    'popup.btn':'안심하고 시작하기 →',
+    'popup.skip':'다시 보지 않기','tag.dining':'식사 매칭','tag.notice':'공지사항','tag.planner':'방문 플래너','tag.map':'지도','tag.floor':'층별 안내','tag.stores170':'170+ 매장','tag2.mall':'복합몰',
     'card.icnt1.name':'인천국제공항\n제1터미널','card.icnt2.name':'인천국제공항\n제2터미널','card.azabudai.name':'아자부다이 힐즈\n가이드',
     'p2.narita.name':'나리타 국제공항','p2.narita.sub':'Narita International Airport · 도쿄 관문',
     'p2.kansai.name':'간사이 국제공항','p2.kansai.sub':'Kansai International Airport · 오사카/교토 관문',
@@ -692,7 +877,22 @@ const i18n = {
     'card.icnt1.desc':'Korea\'s premier international airport. Store, restaurant, and cafe guides with real-time business hours.',
     'card.icnt2.desc':'SkyTeam dedicated terminal. The perfect guide for Korean Air, Delta and major carrier passengers.',
     'card.azabudai.desc':'Tokyo\'s new landmark. Detailed info for 170+ stores from Hermès to teamLab, with a visit planner.',
-    'tag.dutyfree':'Duty-Free','tag.dining':'Dining Match','tag.notice':'Notices','tag.planner':'Visit Planner','tag.map':'Map','tag.floor':'Floor Guide','tag.stores170':'170+ Stores','tag2.mall':'Mall',
+    'popup.tagline':'Your smart companion for every journey',
+    'popup.title':'Safe to Use',
+    'popup.item1.title':'No App Installation',
+    'popup.item1.desc':'Runs directly in your web browser. Nothing is installed on your device.',
+    'popup.item2.title':'HTTPS Secure Connection',
+    'popup.item2.desc':'Check the padlock icon in your address bar to verify secure connection.',
+    'popup.item3.title':'Minimal Data Collection',
+    'popup.item3.desc':'No name, email, or phone number collected. Only nickname and nationality.',
+    'popup.item4.title':'Auto-deleted After 24 Hours',
+    'popup.item4.desc':'All entered information is automatically deleted after 24 hours.',
+    'popup.item5.title':'Trusted Global Hosting',
+    'popup.item5.desc':'Powered by Vercel — the same infrastructure used by Netflix and Airbnb.',
+    'popup.note':'No risk of virus infection. compañero runs entirely in your web browser, so there is no pathway for viruses to enter your device.',
+    'popup.btn':'Start with Confidence →',
+    'popup.skip':'Do not show again',
+    'tag.dutyfree':'Duty-Free',
     'card.icnt1.name':'Incheon International\nTerminal 1','card.icnt2.name':'Incheon International\nTerminal 2','card.azabudai.name':'Azabudai Hills\nGuide',
     'p2.narita.name':'Narita International Airport','p2.narita.sub':'Narita International Airport · Gateway to Tokyo',
     'p2.kansai.name':'Kansai International Airport','p2.kansai.sub':'Kansai International Airport · Gateway to Osaka / Kyoto',
@@ -756,7 +956,22 @@ const i18n = {
     'card.icnt1.desc':'韓国を代表する国際空港。免税店、レストラン、カフェガイドとリアルタイム営業情報を提供。',
     'card.icnt2.desc':'スカイチーム専用ターミナル。大韓航空、デルタなど主要航空会社利用者向けの完璧なガイド。',
     'card.azabudai.desc':'東京・六本木の新ランドマーク。エルメスからチームラボまで170店以上の詳細情報と来館プランナー。',
-    'tag.dutyfree':'免税ショッピング','tag.dining':'食事マッチング','tag.notice':'お知らせ','tag.planner':'来館プランナー','tag.map':'地図','tag.floor':'フロア案内','tag.stores170':'170以上の店舗','tag2.mall':'複合施設',
+    'popup.tagline':'旅のすべての瞬間、ともに歩む仲間',
+    'popup.title':'安心してご利用ください',
+    'popup.item1.title':'アプリインストール不要',
+    'popup.item1.desc':'ウェブブラウザで直接起動します。端末には何もインストールされません。',
+    'popup.item2.title':'HTTPS セキュア接続',
+    'popup.item2.desc':'アドレスバーの鍵アイコンで安全な接続を確認できます。',
+    'popup.item3.title':'個人情報の最小収集',
+    'popup.item3.desc':'名前・メール・電話番号は収集しません。ニックネームと国籍のみ入力します。',
+    'popup.item4.title':'24時間後に自動削除',
+    'popup.item4.desc':'入力された情報は24時間後に自動的に削除されます。',
+    'popup.item5.title':'信頼のグローバルホスティング',
+    'popup.item5.desc':'Vercelプラットフォーム — NetflixやAirbnbが使用するインフラです。',
+    'popup.note':'ウイルス感染の心配はありません。compañeroはウェブブラウザ上でのみ動作するため、ウイルスが侵入する経路が存在しません。',
+    'popup.btn':'安心して始める →',
+    'popup.skip':'次回から表示しない',
+    'tag.dutyfree':'免税ショッピング',
     'card.icnt1.name':'仁川国際空港\n第1ターミナル','card.icnt2.name':'仁川国際空港\n第2ターミナル','card.azabudai.name':'麻布台ヒルズ\nガイド',
     'p2.narita.name':'成田国際空港','p2.narita.sub':'Narita International Airport · 東京の玄関口',
     'p2.kansai.name':'関西国際空港','p2.kansai.sub':'Kansai International Airport · 大阪・京都の玄関口',
@@ -820,7 +1035,22 @@ const i18n = {
     'card.icnt1.desc':'韩国代表性国际机场。提供免税店、餐厅、咖啡馆导览及实时营业信息。',
     'card.icnt2.desc':'天合联盟专属航站楼。大韩航空、达美等主要航空公司旅客的完整指南。',
     'card.azabudai.desc':'东京六本木新地标。爱马仕到teamLab，170余家商店的详细信息及参观规划器。',
-    'tag.dutyfree':'免税购物','tag.dining':'餐饮配对','tag.notice':'公告','tag.planner':'参观规划','tag.map':'地图','tag.floor':'楼层导览','tag.stores170':'170+家商店','tag2.mall':'综合商场',
+    'popup.tagline':'旅途中的每一刻，与您同行',
+    'popup.title':'放心使用',
+    'popup.item1.title':'无需安装应用',
+    'popup.item1.desc':'直接在网页浏览器中运行。不会在您的设备上安装任何内容。',
+    'popup.item2.title':'HTTPS 安全连接',
+    'popup.item2.desc':'查看地址栏中的锁形图标，验证安全连接。',
+    'popup.item3.title':'最小化信息收集',
+    'popup.item3.desc':'不收集姓名、电子邮件或电话号码。仅输入昵称和国籍。',
+    'popup.item4.title':'24小时后自动删除',
+    'popup.item4.desc':'所有输入的信息将在24小时后自动删除。',
+    'popup.item5.title':'值得信赖的全球托管',
+    'popup.item5.desc':'基于Vercel平台 — Netflix和Airbnb使用的同一基础设施。',
+    'popup.note':'无病毒感染风险。compañero完全在网页浏览器中运行，因此不存在病毒进入您设备的途径。',
+    'popup.btn':'放心开始 →',
+    'popup.skip':'不再显示',
+    'tag.dutyfree':'免税购物',
     'card.icnt1.name':'仁川国际机场\n第1航站楼','card.icnt2.name':'仁川国际机场\n第2航站楼','card.azabudai.name':'麻布台之丘\n导览',
     'p2.narita.name':'成田国际机场','p2.narita.sub':'Narita International Airport · 东京门户',
     'p2.kansai.name':'关西国际机场','p2.kansai.sub':'Kansai International Airport · 大阪/京都门户',
@@ -884,7 +1114,22 @@ const i18n = {
     'card.icnt1.desc':'El principal aeropuerto internacional de Corea. Guías de tiendas duty-free, restaurantes y cafés con horarios en tiempo real.',
     'card.icnt2.desc':'Terminal exclusiva de SkyTeam. La guía perfecta para pasajeros de Korean Air, Delta y otras aerolíneas principales.',
     'card.azabudai.desc':'El nuevo hito de Roppongi, Tokio. Información detallada de 170+ tiendas, de Hermès a teamLab, con planificador de visitas.',
-    'tag.dutyfree':'Duty-Free','tag.dining':'Citas gastronómicas','tag.notice':'Avisos','tag.planner':'Planificador','tag.map':'Mapa','tag.floor':'Guía de planta','tag.stores170':'170+ tiendas','tag2.mall':'Centro comercial',
+    'popup.tagline':'Tu compañero inteligente en cada viaje',
+    'popup.title':'Seguro de usar',
+    'popup.item1.title':'Sin instalación de aplicación',
+    'popup.item1.desc':'Se ejecuta directamente en su navegador web. No se instala nada en su dispositivo.',
+    'popup.item2.title':'Conexión segura HTTPS',
+    'popup.item2.desc':'Verifique el icono de candado en la barra de direcciones para confirmar la conexión segura.',
+    'popup.item3.title':'Recopilación mínima de datos',
+    'popup.item3.desc':'No se recopilan nombre, correo electrónico ni teléfono. Solo se introduce apodo y nacionalidad.',
+    'popup.item4.title':'Eliminación automática tras 24 horas',
+    'popup.item4.desc':'Toda la información introducida se elimina automáticamente después de 24 horas.',
+    'popup.item5.title':'Alojamiento global de confianza',
+    'popup.item5.desc':'Basado en la plataforma Vercel — la misma infraestructura que usan Netflix y Airbnb.',
+    'popup.note':'Sin riesgo de infección por virus. compañero funciona completamente en su navegador web, por lo que no existe ninguna vía para que los virus accedan a su dispositivo.',
+    'popup.btn':'Comenzar con confianza →',
+    'popup.skip':'No mostrar de nuevo',
+    'tag.dutyfree':'Duty-Free',
     'card.icnt1.name':'Aeropuerto Internacional de Incheon\nTerminal 1','card.icnt2.name':'Aeropuerto Internacional de Incheon\nTerminal 2','card.azabudai.name':'Azabudai Hills\nGuía',
     'p2.narita.name':'Aeropuerto Internacional de Narita','p2.narita.sub':'Narita International Airport · Puerta de entrada a Tokio',
     'p2.kansai.name':'Aeropuerto Internacional de Kansai','p2.kansai.sub':'Kansai International Airport · Puerta de entrada a Osaka/Kioto',
@@ -968,7 +1213,18 @@ function applyLang(lang) {
   });
 }
 
-// ===== 폼 제출 (Formspree 실제 발송) =====
+// ===== 안전 팝업 =====
+function closePopup(permanent = false) {
+  document.getElementById('safetyPopup').classList.add('hidden');
+  if (permanent) {
+    localStorage.setItem('companero_popup_seen', '1');
+  }
+}
+
+// 이미 본 사람은 팝업 안 보임
+if (localStorage.getItem('companero_popup_seen') === '1') {
+  document.getElementById('safetyPopup').classList.add('hidden');
+}
 // ⚠️ FORMSPREE_ENDPOINT를 실제 Formspree URL로 교체하세요
 // 예: 'https://formspree.io/f/xabc1234'
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xredndoa';
